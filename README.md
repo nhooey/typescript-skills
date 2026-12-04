@@ -2,9 +2,8 @@
 
 Agent skills for writing TypeScript, packaged as a Nix flake.
 
-Each skill is a self-contained directory `skills/<name>/` with a `SKILL.md`
-that an agent loads on demand. Skills are built by
-[`agent-skills-nix`](https://github.com/nhooey/agent-skills-nix).
+Each skill is a self-contained directory `skills/<name>/` with a `SKILL.md` that an agent loads on demand.
+Skills are built by [`agent-skills-nix`](https://github.com/nhooey/agent-skills-nix).
 
 ## Skills
 
@@ -29,7 +28,4 @@ Package outputs:
 
 ## Development
 
-Run `nix develop` to enter the dev shell, then `menu` to list its commands:
-`check` builds every skill, runs each skill's "Your preferences" line through
-a symlinked skill folder and fails on any unformatted file, `fmt` formats the
-tree, and `update-flake` updates the flake inputs.
+Run `nix develop` to enter the dev shell, then `menu` to list its commands: `check` builds every skill, runs each skill's "Your preferences" line through a symlinked skill folder and fails on any unformatted file, `fmt` formats the tree, and `update-flake` updates the flake inputs.
