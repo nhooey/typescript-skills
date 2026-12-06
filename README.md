@@ -7,9 +7,9 @@ Skills are built by [`agent-skills-nix`](https://github.com/nhooey/agent-skills-
 
 ## Skills
 
-| Skill                                                                                        | What it does                                                                                                                                                                        |
-| -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`typescript-hygiene-functional-style`](skills/typescript-hygiene-functional-style/SKILL.md) | Pure functional TypeScript: small pure functions over readonly data, effects at the edges, at a library tier set in the preferences: the standard library, then remeda, then Immer. |
+| Skill                                                                                        | What it does                                                                                                                                                                                                                                              |
+| -------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`typescript-hygiene-functional-style`](skills/typescript-hygiene-functional-style/SKILL.md) | Pure functional TypeScript: small pure functions over readonly data, effects at the edges, no mutation or classes, array pipelines, errors as values, exhaustive matching, at a library tier set in the preferences (standard library, remeda, or Immer). |
 
 ## Install
 

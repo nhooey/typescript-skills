@@ -45,10 +45,18 @@ expect_output() {
   fi
 }
 
-for file in "$skills_dir"/*/SKILL.md; do
-  grep -qxF '## Your preferences' "$file" || continue
+for skill_dir in "$skills_dir"/*/; do
+  skill_dir=${skill_dir%/}
+  [ -d "$skill_dir" ] || continue
+  if [[ -f "$skill_dir/harness/claude-code.md" ]] && grep -qxF '## Your preferences' "$skill_dir/harness/claude-code.md"; then
+    file="$skill_dir/harness/claude-code.md"
+  elif [[ -f "$skill_dir/SKILL.md" ]] && grep -qxF '## Your preferences' "$skill_dir/SKILL.md"; then
+    file="$skill_dir/SKILL.md"
+  else
+    continue
+  fi
   found=$((found + 1))
-  skill=$(basename "$(dirname "$file")")
+  skill=$(basename "$skill_dir")
 
   lines=()
   while IFS= read -r command; do

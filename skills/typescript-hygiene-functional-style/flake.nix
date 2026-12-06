@@ -15,6 +15,11 @@
       inherit nixpkgs;
       source = import ../../source.nix;
       skillName = "typescript-hygiene-functional-style";
+      description = "Write TypeScript in pure functional style: small pure functions over readonly data, effects at the edges, no mutation or classes, array pipelines, errors as values, exhaustive matching, at a chosen library tier (standard library, remeda, or Immer)";
+      extraDirs = [
+        "harness"
+        "model-tiers"
+      ];
       src = ./.;
     };
 }
