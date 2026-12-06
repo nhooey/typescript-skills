@@ -1,6 +1,7 @@
 # typescript-skills
 
-Agent skills for writing TypeScript, packaged as a Nix flake. Each skill is a directory `skills/<name>/` with a `SKILL.md` and its own sub-flake, built by agent-skills-nix; `source.nix` states the owner its package keys carry.
+Agent skills for writing TypeScript, packaged as a Nix flake.
+Each skill is a directory `skills/<name>/` with a `SKILL.md` and its own sub-flake, built by agent-skills-nix; `source.nix` states the owner its package keys carry.
 
 ## Build and test
 

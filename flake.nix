@@ -59,6 +59,10 @@
         source = import ./source.nix;
         skillsDir = ./skills;
         packagePrefix = "agent-skill-";
+        extraDirs = [
+          "harness"
+          "model-tiers"
+        ];
         # Ship the reference pages a SKILL.md links beside it (examples.md,
         # commands.md, ...); by default only SKILL.md, references/ and
         # scripts/ are installed. Lower-case names only, so a skill's
