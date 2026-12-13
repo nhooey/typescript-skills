@@ -3,34 +3,25 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-    systems.url = "github:nix-systems/default";
     flake-parts = {
       url = "github:hercules-ci/flake-parts";
       inputs.nixpkgs-lib.follows = "nixpkgs";
     };
-    # Declared explicitly even though `agent-skills-nix` already pulls in
-    # `treefmt-nix` transitively: this flake owns its formatter toolchain
-    # rather than borrowing a dependency's. The consumer below `follows` this
-    # input so the whole tree resolves to one version.
-    treefmt-nix = {
-      url = "github:numtide/treefmt-nix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
+    systems.url = "github:nix-systems/default";
     # `agent-skills-nix` is the builder library, not a skill — it turns skill
-    # directories into installable flakes and aggregates them, and exports the
-    # `flakeModules.devshellSkills` flake-parts module that wires the dev shell
-    # below (motd + install-skills startup + the ci/dev/maintenance command
-    # trio + the reap-skills/update-skills-devshell pair). That module bundles
-    # numtide/devshell, so this flake needs no `devshell` input of its own. It
-    # carries zero skill inputs, so keeping it here does not drag the skill mesh
-    # into the root lock; the dev-shell skill sources live only in the
-    # `skills-devshell/` sub-flake's lock and are invoked at RUNTIME.
+    # directories into installable flakes and aggregates them. It carries zero
+    # skill inputs, so keeping it here does not drag the skill mesh into the
+    # root lock.
     agent-skills-nix = {
       url = "github:nhooey/agent-skills-nix";
       inputs = {
         nixpkgs.follows = "nixpkgs";
         treefmt-nix.follows = "treefmt-nix";
       };
+    };
+    devshell = {
+      url = "github:numtide/devshell";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
     document-skills = {
       url = "github:nhooey/document-skills";
@@ -39,6 +30,14 @@
         treefmt-nix.follows = "treefmt-nix";
         agent-skills-nix.follows = "agent-skills-nix";
       };
+    };
+    # Declared explicitly even though `agent-skills-nix` already pulls in
+    # `treefmt-nix` transitively: this flake owns its formatter toolchain
+    # rather than borrowing a dependency's. The consumers above follow this
+    # input so the whole tree resolves to one version.
+    treefmt-nix = {
+      url = "github:numtide/treefmt-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
   };
 
@@ -51,9 +50,7 @@
     }@inputs:
     let
       # The skills this repo outputs: every skill under ./skills built into
-      # per-skill packages plus the base install/preview apps. The dev-shell
-      # skill set is NOT an output here — it lives in the `skills-devshell/`
-      # sub-flake and is invoked at runtime by the dev shell below.
+      # per-skill packages plus the base install/preview apps.
       base = agent-skills-nix.lib.mkAllSkillsFlake {
         inherit nixpkgs;
         source = import ./source.nix;
@@ -82,26 +79,10 @@
     flake-parts.lib.mkFlake { inherit inputs; } {
       systems = import inputs.systems;
       imports = [
-        # Bundles numtide/devshell + the whole dev-shell skills convention
-        # (motd, install-skills startup, the ci/dev/maintenance command trio,
-        # and the reap-skills/update-skills-devshell pair). Configured via the
-        # `agent-skills-nix.devshellSkills` options block below. The dev-shell
-        # skill set is defined in the runtime `skills-devshell/` sub-flake and
-        # invoked at RUNTIME, never as a root input, so this repo keeps zero
-        # skill inputs in its own lock.
-        inputs.agent-skills-nix.flakeModules.devshellSkills
+        inputs.devshell.flakeModule
         inputs.treefmt-nix.flakeModule
       ];
 
-      # Keep typescript-skills' custom banner; the module's generated motd is
-      # overridden by passing `motd` here.
-      agent-skills-nix.devshellSkills = {
-        name = "typescript-skills";
-        motd = ''
-          {bold}{14}🚀 Entering typescript-skills dev shell{reset}
-          Run {bold}menu{reset} to list available commands.
-        '';
-      };
       perSystem =
         { system, pkgs, ... }:
         {
@@ -141,13 +122,38 @@
             };
           };
 
-          # The devshellSkills module (imported above) supplies this devShell's
-          # name, motd, the install-skills startup that reconciles the runtime
-          # `skills-devshell/` sub-flake at project scope, the ci/dev/maintenance
-          # command trio (check / fmt / update-flake), and the skills commands
-          # (reap-skills / update-skills-devshell). This repo adds no dev-shell
-          # packages or commands of its own, so there is no `devshells.default`
-          # block here.
+          devshells.default = {
+            name = "typescript-skills";
+            motd = ''
+              {bold}{14}🚀 Entering typescript-skills dev shell{reset}
+              Run {bold}menu{reset} to list available commands.
+            '';
+            commands = [
+              # ci
+              {
+                name = "check";
+                category = "ci";
+                help = "Run all flake checks (skill builds, preferences test, treefmt)";
+                command = "nix flake check";
+              }
+
+              # dev
+              {
+                name = "fmt";
+                category = "dev";
+                help = "Format Nix, Markdown, and YAML files";
+                command = "nix fmt";
+              }
+
+              # maintenance
+              {
+                name = "update-flake";
+                category = "maintenance";
+                help = "Update flake inputs in flake.lock";
+                command = "nix flake update";
+              }
+            ];
+          };
         };
     };
 }
